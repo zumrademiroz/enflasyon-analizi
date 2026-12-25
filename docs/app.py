@@ -36,8 +36,8 @@ st.caption(
 # ---- Kenar çubuğu: kullanıcının değiştirebildiği filtreler ----
 st.sidebar.header("Filtreler")
 yil_alt = st.sidebar.slider("Başlangıç yılı", ilk, son, ilk, step=1)
-yillar = ["Tümü"] + sorted(tum["ulke"].unique())
-ulke = st.sidebar.selectbox("Ülke", yillar)
+ulkeler = ["Tümü"] + sorted(tum["ulke"].unique())
+ulke = st.sidebar.selectbox("Ülke", ulkeler)
 min_enflasyon = st.sidebar.slider(
     "Minimum enflasyon (%)", -10.0, 60.0, -10.0, step=1.0
 )
@@ -62,7 +62,7 @@ st.caption(
 )
 
 # ---- Sekmeler ----
-sek1, sek2, sek3 = st.tabs(["Yıllara göre", "Dağılımlar", "Sıralama ve tablo"])
+sek1, sek2, sek3 = st.tabs(["Yıllara göre", "Dağılımlar", "Harita ve tablo"])
 
 with sek1:
     goster(grafikler.grafik_yillik(df))
@@ -70,13 +70,13 @@ with sek1:
 with sek2:
     sol, sag = st.columns(2)
     with sol:
-        goster(grafikler.grafik_dagilim(df))
+        goster(grafikler.grafik_buyukluk(df))
     with sag:
-        goster(grafikler.grafik_ilisski(df))
+        goster(grafikler.grafik_derinlik(df))
     goster(grafikler.grafik_ulkeler(df))
 
 with sek3:
-    goster(grafikler.grafik_ulke_harita(df))
+    goster(grafikler.grafik_harita(df))
     st.dataframe(
         df.nlargest(20, "enflasyon")[["yil", "ulke", "enflasyon", "issizlik"]]
     )
