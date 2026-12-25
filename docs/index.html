@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enflasyon ve İşsizlik Analizi</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.css">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@stlite/browser@1.14.0/build/stlite.js"></script>
+</head>
+<body>
+  <streamlit-app>
+    <app-file name="app.py" url="./app.py" entrypoint></app-file>
+    <app-file name="grafikler.py" url="./grafikler.py"></app-file>
+    <app-file name="makro.csv" url="./makro.csv"></app-file>
+    <app-requirements>
+      matplotlib
+      pandas
+    </app-requirements>
+  </streamlit-app>
+</body>
+</html>
