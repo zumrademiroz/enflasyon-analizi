@@ -1,22 +1,39 @@
 """Rapor grafikleri: her fonksiyon bir Matplotlib Figure döndürür."""
 import matplotlib.pyplot as plt
-from matplotlib.patches import Rectangle
+from matplotlib.patches import Polygon
 
 LACIVERT, SARI, ACIK_MAVI = "#1B4181", "#FFB800", "#8FADE0"
 
-# --- Dünya haritası için kaba kara parçası kutuları (enlem0, enlem1, boylam0, boylam1) ---
-KARALAR = [
-    (-35, 37, -18, 52),      # Afrika
-    (36, 71, -10, 40),       # Avrupa
-    (5, 78, 40, 180),        # Asya (kuzey)
-    (-10, 8, 95, 141),       # Güneydoğu Asya
-    (15, 72, -168, -52),     # Kuzey Amerika
-    (-56, 13, -82, -34),     # Güney Amerika
-    (-44, -10, 113, 154),    # Avustralya
-    (60, 84, -75, -15),      # Grönland
+# --- Dünya haritası: kıtaların basitleştirilmiş kıyı çizgileri (enlem, boylam) ---
+KITALAR = [
+    [(-17, 15), (-16, 22), (-6, 36), (11, 37), (25, 32), (35, 31), (43, 12),
+     (51, 12), (41, -1), (40, -10), (35, -19), (33, -26), (27, -34), (18, -35),
+     (12, -18), (9, -1), (9, 4), (-8, 4), (-13, 8)],                      # Afrika
+    [(-9, 43), (-9, 36), (0, 36), (3, 42), (12, 44), (19, 40), (29, 41),
+     (30, 45), (38, 47), (40, 44), (30, 60), (25, 66), (15, 68), (5, 62),
+     (-8, 58)],                                                          # Avrupa
+    [(30, 45), (40, 40), (48, 38), (60, 25), (70, 20), (80, 8), (95, 8),
+     (105, 10), (120, 15), (121, 22), (108, 20), (100, 14), (98, 10),
+     (97, 16), (94, 20), (90, 22), (80, 30), (70, 38), (60, 42), (48, 50),
+     (60, 70), (100, 78), (140, 70), (160, 60), (170, 66), (140, 50),
+     (130, 35), (122, 30), (120, 22)],                                   # Asya
+    [(-168, 66), (-140, 70), (-95, 72), (-75, 78), (-60, 58), (-70, 46),
+     (-80, 32), (-97, 26), (-105, 20), (-118, 30), (-125, 40), (-130, 55),
+     (-150, 60)],                                                        # Kuzey Amerika
+    [(-81, 8), (-75, 11), (-60, 10), (-50, 0), (-35, -5), (-38, -15),
+     (-48, -25), (-58, -35), (-62, -40), (-68, -52), (-75, -52), (-72, -40),
+     (-71, -30), (-70, -18), (-78, -5)],                                 # Güney Amerika
+    [(115, -22), (130, -12), (142, -11), (153, -25), (150, -37), (140, -38),
+     (128, -32), (115, -34), (113, -26)],                                # Avustralya
+    [(95, 5), (120, 0), (140, -5), (135, -9), (115, -9), (100, -3)],      # Endonezya
+    [(43, -12), (50, -15), (50, -25), (45, -25)],                         # Madagaskar
+    [(166, -46), (175, -42), (178, -37), (173, -34), (170, -44)],         # Yeni Zelanda
+    [(130, 31), (141, 38), (145, 44), (142, 45), (135, 34)],              # Japonya
+    [(-45, 60), (-20, 70), (-20, 82), (-60, 83), (-70, 76), (-55, 65)],   # Grönland
+    [(-6, 50), (-2, 52), (0, 54), (-3, 58), (-6, 56)],                    # Britanya
 ]
 
-# ISO3 kodu -> yaklaşık merkez (enlem, boylam). Grafikte nokta konumu için.
+# ISO3 kodu -> yaklaşık merkez (enlem, boylam). Noktaların konumu için.
 ULKE_KONUM = {
     "TUR": (39.0, 35.0), "USA": (39.0, -98.0), "BRA": (-10.0, -52.0),
     "ARG": (-35.0, -64.0), "CHN": (35.0, 105.0), "IND": (22.0, 79.0),
@@ -146,32 +163,47 @@ def grafik_ilisski(df):
 def grafik_harita(df):
     """Ülkelerin ortalama enflasyonu dünya haritası üzerinde.
 
-    Konum sözlüğünde karşılığı olan ülkeler nokta olarak çizilir;
-    nokta rengi ve boyutu ortalama enflasyonu gösterir.
+    Kıtalar basitleştirilmiş kıyı çizgileriyle gösterilir; her ülke ISO3
+    kodundan bulunan koordinatına yerleştirilir, rengi ve boyutu ortalama
+    enflasyonu anlatır. En yüksek beş ülkenin adı haritada yazılıdır.
     """
     ozet = df.groupby(["ulke_kodu", "ulke"])["enflasyon"].mean().reset_index()
     ozet["enlem"] = ozet["ulke_kodu"].map(lambda k: ULKE_KONUM.get(k, (None, None))[0])
     ozet["boylam"] = ozet["ulke_kodu"].map(lambda k: ULKE_KONUM.get(k, (None, None))[1])
-    ozet = ozet.dropna(subset=["enlem", "boylam"])
+    ozet = ozet.dropna(subset=["enlem", "boylam"]).reset_index(drop=True)
 
-    fig, ax = plt.subplots(figsize=(10, 5.2))
-    # kara parçalarını soluk gri kutularla göster
-    for e0, e1, b0, b1 in KARALAR:
-        ax.add_patch(Rectangle((b0, e0), b1 - b0, e1 - e0,
-                               facecolor="#E8E8E8", edgecolor="#CCCCCC", zorder=1))
+    fig, ax = plt.subplots(figsize=(11, 5.6))
+
+    # kıtalar: soluk dolgu + ince sınır
+    for kita in KITALAR:
+        ax.add_patch(Polygon(kita, closed=True, facecolor="#EAEFF5",
+                             edgecolor="#9FB0C4", linewidth=0.8, zorder=1))
+
     nokta = ax.scatter(
         ozet["boylam"], ozet["enlem"],
         c=ozet["enflasyon"], cmap="YlOrRd",
-        s=(ozet["enflasyon"].clip(0, 60) / 3 + 8),
-        alpha=0.9, edgecolor="black", linewidth=0.4, zorder=2,
+        s=(ozet["enflasyon"].clip(0, 70) * 1.6 + 14),
+        alpha=0.95, edgecolor="#4A4A4A", linewidth=0.5, zorder=3,
     )
-    fig.colorbar(nokta, ax=ax, label="Ortalama enflasyon (%)", shrink=0.8)
+    fig.colorbar(nokta, ax=ax, label="Ortalama enflasyon (%)",
+                 shrink=0.78, pad=0.02)
+
+    # en yüksek beş ülkeyi adıyla işaretle
+    for _, s in ozet.nlargest(5, "enflasyon").iterrows():
+        ax.annotate(
+            s["ulke"], (s["boylam"], s["enlem"]),
+            textcoords="offset points", xytext=(7, 6),
+            fontsize=8, color="#3A2A00",
+            bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="#C9A227", lw=0.6),
+            zorder=4,
+        )
+
     ax.set_xlim(-180, 180)
-    ax.set_ylim(-60, 85)
+    ax.set_ylim(-62, 86)
     ax.set_title("Ortalama Enflasyonun Dünya Haritasındaki Dağılımı")
     ax.set_xlabel("Boylam")
     ax.set_ylabel("Enlem")
-    ax.grid(alpha=0.25, zorder=0)
+    ax.grid(alpha=0.22, zorder=0)
     ax.set_axisbelow(True)
     fig.tight_layout()
     return fig
