@@ -3,14 +3,14 @@ import pandas as pd
 
 KAYNAK = "global_macro_panel_2000_2025.csv"
 
-# Deprem projesindeki 7 sütunun karşılığı: zaman, iki ölçüm, konum, kimlik, sınıf
+# Veri setinden kullanılacak sütunlar: ülke kimliği, zaman ve ölçüm değerleri
 KULLANILAN = [
-    "country_code",       # yerine: id
-    "country_name",       # yerine: yer / ulke
-    "year",               # yerine: zaman
-    "inflation_cpi_pct",  # yerine: buyukluk  (1. ölçüm)
-    "unemployment_rate_pct",  # 2. ölçüm
-    "gdp_per_capita_usd",     # 3. ölçüm
+    "country_code",            # ISO3 ülke kodu (ör. TUR)
+    "country_name",            # ülke adı
+    "year",                    # gözlem yılı (2000-2025)
+    "inflation_cpi_pct",       # enflasyon: TÜFE yıllık değişim (%)
+    "unemployment_rate_pct",   # işsizlik oranı (%)
+    "gdp_per_capita_usd",      # kişi başına GSYH (ABD doları)
 ]
 
 
