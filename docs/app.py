@@ -70,9 +70,9 @@ with sek1:
 with sek2:
     sol, sag = st.columns(2)
     with sol:
-        goster(grafikler.grafik_buyukluk(df))
+        goster(grafikler.grafik_dagilim(df))
     with sag:
-        goster(grafikler.grafik_derinlik(df))
+        goster(grafikler.grafik_ilisski(df))
     goster(grafikler.grafik_ulkeler(df))
 
 with sek3:

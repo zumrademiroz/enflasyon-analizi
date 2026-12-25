@@ -115,7 +115,7 @@ def grafik_yillik(df):
     return fig
 
 
-def grafik_buyukluk(df):
+def grafik_dagilim(df):
     """Enflasyon dağılımı; log ölçekte sağ kuyruğun uzunluğu görünür."""
     fig, ax = plt.subplots(figsize=(6, 4))
     ax.hist(df["enflasyon"].clip(-10, 100), bins=30, color=LACIVERT, edgecolor="white")
@@ -127,7 +127,7 @@ def grafik_buyukluk(df):
     return fig
 
 
-def grafik_derinlik(df):
+def grafik_ilisski(df):
     """İşsizlik - enflasyon ilişkisi (Phillips eğrisi); noktalar yıla göre renkli."""
     fig, ax = plt.subplots(figsize=(6, 4))
     nokta = ax.scatter(
